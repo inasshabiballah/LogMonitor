@@ -44,4 +44,14 @@
             </x-primary-button>
         </div>
     </form>
+    <div class="mt-6 text-center">
+        <p class="text-sm text-gray-600 mb-3">
+            vous n'avez pas encore de compte ?
+        </p>  
+        <a href="{{ route('register') }}"
+        class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-100 transition">
+            Créer un nouveau compte
+        </a>
+    </div>  
+
 </x-guest-layout>
