@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BlockBlockedIps;
 use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => AdminMiddleware::class,
+        ]);
+        $middleware->web(append: [
+            BlockBlockedIps::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -71,10 +71,11 @@ class RiskScorer
             $score->save();
 
             ScoreEvent::create([
-                'ip_address' => $ip,
-                'rule_name'  => $rule,
-                'points'     => $points,
-                'reason'     => $reason,
+                'ip_address' => $log->ip_address,
+                'rule_name' => 'multiple_failures',
+                'points' => 30,
+                'reason' => 'Multiple failed logins',
+                
             ]);
 
             $this->updateStatus($score);
