@@ -13,7 +13,7 @@ class LoginLogger
         ?string $username = null,
         ?string $reason = null
     ): LoginLog {
-        return LoginLog::create([
+        $log = LoginLog::create([
             'user_id'        => $user?->id,
             'username_tried' => $username ?? $user?->email,
             'status'         => $status,
@@ -22,5 +22,14 @@ class LoginLogger
             'failure_reason' => $reason,
             'logged_at'      => now(),
         ]);
+
+        // Une erreur de scoring ne doit jamais empêcher une connexion
+        try {
+            app(RiskScorer::class)->analyze($log);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $log;
     }
 }
