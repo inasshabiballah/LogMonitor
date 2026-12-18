@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\IpManagementController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -22,11 +23,30 @@ use App\Http\Controllers\LoginLogController;
 Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->group(function () {
-
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('admin.dashboard');
 
         Route::get('/logs', [LoginLogController::class, 'index'])
             ->name('admin.logs');
+
+        Route::get('/ips', [IpManagementController::class, 'index'])
+            ->name('admin.ips');
+
+        Route::get('/ips/{ip}', [IpManagementController::class, 'show'])
+            ->name('admin.ips.show');
+
+        Route::post('/ips/{ip}/block', [IpManagementController::class, 'block'])
+            ->name('admin.ips.block');
+
+        Route::post('/ips/{ip}/unblock', [IpManagementController::class, 'unblock'])
+            ->name('admin.ips.unblock');
+
+        Route::post('/ips/{ip}/whitelist', [IpManagementController::class, 'whitelist'])
+            ->name('admin.ips.whitelist');
+
+        Route::post('/ips/{ip}/unwhitelist', [IpManagementController::class, 'unwhitelist'])
+            ->name('admin.ips.unwhitelist');
+
+
     });
 require __DIR__.'/auth.php';

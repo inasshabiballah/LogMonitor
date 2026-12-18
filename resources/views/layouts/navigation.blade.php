@@ -18,6 +18,14 @@
                     @if(auth()->user()->role === 'admin')
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
                             Administration
+                            <x-nav-link :href="route('admin.ips')" :active="request()->routeIs('admin.ips*')">
+                                Adresses IP
+                            </x-nav-link>
+                            <x-nav-link :href="route('admin.logs')" :active="request()->routeIs('admin.logs')">
+                                Connexions
+                            </x-nav-link>
+                           
+
                         </x-nav-link>
                     @endif
                 </div>
