@@ -3,6 +3,8 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\IpManagementController;
+use App\Http\Controllers\Admin\RuleController;
+use App\Http\Controllers\Admin\ScoreEventController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -46,7 +48,9 @@ Route::middleware(['auth', 'admin'])
 
         Route::post('/ips/{ip}/unwhitelist', [IpManagementController::class, 'unwhitelist'])
             ->name('admin.ips.unwhitelist');
-
-
+        Route::get('/events', [ScoreEventController::class, 'index'])
+            ->name('admin.events');
+        Route::get('/rules', [RuleController::class, 'index'])
+            ->name('admin.rules');
     });
 require __DIR__.'/auth.php';

@@ -1,58 +1,96 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LogMonitor
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application de surveillance des connexions suspectes, développée avec Laravel.
 
-## About Laravel
+## Objectifs
+- Journaliser chaque tentative de connexion (réussie ou échouée).
+- Attribuer un score de risque à chaque adresse IP.
+- Bloquer automatiquement les IP trop suspectes (HTTP 403).
+- Permettre à un administrateur de superviser et d'agir.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Technologies
+PHP 8, Laravel, MySQL, Blade, Tailwind CSS (Breeze), PHPUnit.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fonctionnalités
+- Authentification (Laravel Breeze) et rôles `admin` / `user`.
+- Journalisation automatique via les événements `Login` et `Failed`.
+- Scoring par règles configurables, avec déduplication des événements.
+- Middleware de blocage avec cache de 30 secondes.
+- Gestion des IP : blocage, déblocage, liste blanche, historique des actions.
+- Dashboard, historique filtrable, historique des événements de score.
+- Décroissance automatique des scores (commande planifiée).
+- Commande de simulation sans attaque réelle.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+## Architecture
+```
+Login / Failed (événements Laravel)
+   -> Listeners (LogSuccessfulLogin, LogFailedLogin)
+   -> LoginLogger  (table login_logs)
+   -> RiskScorer   (tables score_events et ip_scores)
+   -> Middleware BlockBlockedIps (403 si statut "blocked")
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Installation
+```bash
+git clone <url-du-depot> LogMonitor
+cd LogMonitor
+composer install
+npm install
+npm run build
+cp .env.example .env
+php artisan key:generate
+```
 
-## Contributing
+## Base de données
+Crée une base MySQL `logmonitor`, puis dans `.env` :
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=logmonitor
+DB_USERNAME=root
+DB_PASSWORD=
+```
+```bash
+php artisan migrate
+php artisan db:seed --class=AdminSeeder
+php artisan db:seed --class=DemoSeeder   # données de démonstration (facultatif)
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Comptes de démonstration
+| Rôle | E-mail | Mot de passe |
+|---|---|---|
+| Administrateur | admin@logmonitor.test | secret~+removed! |
 
-## Code of Conduct
+Ces identifiants sont réservés à l'environnement local.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Règles de scoring
+| Règle | Points |
+|---|---|
+| failed_login | +5 |
+| unknown_account | +10 |
+| unusual_hour (0h-6h) | +10 |
+| empty_user_agent | +15 |
+| success_after_failures | +25 |
+| multiple_failures (5 échecs en 10 min) | +30 |
+| multiple_accounts (3 e-mails en 10 min) | +40 |
 
-## Security Vulnerabilities
+Statuts : 0-29 normale, 30-70 surveillée, 71 et plus bloquée.
+Décroissance : -10 points par heure sans événement (IP bloquées et en liste blanche exclues).
+`127.0.0.1` et `::1` sont en liste blanche (`config/logmonitor.php`).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Commandes utiles
+```bash
+php artisan scores:simulate        # simule une attaque sur 192.0.2.20
+php artisan scores:decay           # applique la décroissance
+php artisan schedule:work          # lance le planificateur en local
+```
 
-## License
+## Tests
+```bash
+php artisan test
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Limites
+Le blocage agit au niveau de l'application Laravel, pas du pare-feu ni du réseau.

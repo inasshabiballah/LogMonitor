@@ -23,6 +23,12 @@
                             </x-nav-link>
                             <x-nav-link :href="route('admin.logs')" :active="request()->routeIs('admin.logs')">
                                 Connexions
+                            <x-nav-link :href="route('admin.events')" :active="request()->routeIs('admin.events')">
+                                Événements
+                            </x-nav-link>
+                            <x-nav-link :href="route('admin.rules')" :active="request()->routeIs('admin.rules')">
+                                Règles
+                            </x-nav-link>
                             </x-nav-link>
                            
 
