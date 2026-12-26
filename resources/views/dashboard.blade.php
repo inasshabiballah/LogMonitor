@@ -1,17 +1,10 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
-                </div>
-            </div>
+    <div class="p-4 sm:p-6 max-w-3xl mx-auto">
+        <div class="card p-6">
+            <p class="text-xs uppercase tracking-wider text-soc-muted">Account</p>
+            <h2 class="text-xl font-semibold mt-1">Welcome, {{ auth()->user()->name }}</h2>
+            <p class="text-sm text-soc-muted mt-2">You're logged in. The monitoring console is reserved for administrators.</p>
+            <a href="{{ route('profile.edit') }}" class="btn-ghost mt-4">Edit my profile</a>
         </div>
     </div>
 </x-app-layout>

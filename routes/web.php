@@ -25,8 +25,12 @@ use App\Http\Controllers\LoginLogController;
 Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->group(function () {
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
-            ->name('admin.dashboard');
+        Route::get('/dashboard', function () {
+            if (auth()->user()->role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+            return view('dashboard');
+        })->middleware(['auth', 'verified'])->name('dashboard');
 
         Route::get('/logs', [LoginLogController::class, 'index'])
             ->name('admin.logs');
