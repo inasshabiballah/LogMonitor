@@ -1,3 +1,67 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+[x-cloak] { display: none !important; }
+
+@layer base {
+    html { color-scheme: dark; }
+    body { @apply bg-soc-bg text-soc-text; }
+
+    /* Les pages Breeze (profil) gardent des cartes blanches : texte lisible */
+    .bg-white { color: #111827; }
+}
+
+@layer components {
+    .card {
+        @apply bg-soc-card border border-soc-border rounded-xl shadow-lg shadow-black/10;
+    }
+
+    /* Boutons */
+    .btn {
+        @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium
+               border border-transparent transition-colors duration-150
+               focus:outline-none focus:ring-2 focus:ring-soc-primary/50;
+    }
+    .btn-sm { @apply px-2.5 py-1 text-xs; }
+    .btn-primary { @apply btn bg-soc-primary text-white hover:bg-blue-600; }
+    .btn-danger  { @apply btn bg-soc-danger/10 text-red-300 border-soc-danger/30 hover:bg-soc-danger/20; }
+    .btn-success { @apply btn bg-soc-success/10 text-emerald-300 border-soc-success/30 hover:bg-soc-success/20; }
+    .btn-ghost   { @apply btn bg-transparent text-soc-muted border-soc-border hover:bg-white/5 hover:text-soc-text; }
+
+    /* Champs */
+    .input {
+        @apply w-full bg-soc-bg border border-soc-border text-soc-text placeholder-slate-500 rounded-lg text-sm
+               focus:border-soc-primary focus:ring-1 focus:ring-soc-primary;
+    }
+    .label { @apply block text-xs uppercase tracking-wider text-soc-muted mb-1; }
+
+    /* Tableaux */
+    .table-soc { @apply w-full text-sm text-left; }
+    .table-soc thead { @apply bg-soc-bg/60 text-soc-muted text-xs uppercase tracking-wider; }
+    .table-soc th { @apply px-4 py-3 font-semibold whitespace-nowrap; }
+    .table-soc td { @apply px-4 py-3 whitespace-nowrap; }
+    .table-soc tbody tr { @apply border-t border-soc-border transition-colors duration-150 hover:bg-white/5; }
+
+    /* Badges */
+    .badge { @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border; }
+    .badge-success { @apply bg-soc-success/10 text-emerald-300 border-soc-success/30; }
+    .badge-warning { @apply bg-soc-warning/10 text-amber-300 border-soc-warning/30; }
+    .badge-danger  { @apply bg-soc-danger/10 text-red-300 border-soc-danger/30; }
+    .badge-info    { @apply bg-soc-primary/10 text-blue-300 border-soc-primary/30; }
+
+    .flash-success {
+        @apply mb-4 px-4 py-3 rounded-lg text-sm bg-soc-success/10 text-emerald-300 border border-soc-success/30;
+    }
+}
+
+/* Pages d'authentification (carte sombre) */
+.guest-card label,
+.guest-card .text-gray-500,
+.guest-card .text-gray-600,
+.guest-card .text-gray-700 { color: #94A3B8; }
+.guest-card input:not([type=checkbox]) { background-color: #0B1120; border-color: #263449; color: #F8FAFC; }
+.guest-card .border-gray-300 { border-color: #263449; }
+.guest-card .bg-gray-800 { background-color: #3B82F6; }
+.guest-card a:hover { color: #F8FAFC; }
+.guest-card .hover\:bg-gray-100:hover { background-color: rgba(255, 255, 255, 0.05); }
