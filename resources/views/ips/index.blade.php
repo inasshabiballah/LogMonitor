@@ -4,61 +4,61 @@
         <h1 class="text-2xl font-bold mb-6">Gestion des adresses IP</h1>
 
         @if(session('success'))
-            <div class="mb-4 p-3 rounded bg-green-100 text-green-800 text-sm">
+            <div class="flash-success">
                 {{ session('success') }}
             </div>
         @endif
 
-        <div class="overflow-x-auto bg-white shadow rounded-lg">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-gray-100 text-gray-700">
+        <div class="card overflow-x-auto bg-gradient-to-br from-soc-card to-soc-bg">
+            <table class="table-soc">
+                <thead>
                     <tr>
-                        <th class="px-4 py-3">Adresse IP</th>
-                        <th class="px-4 py-3">Score</th>
-                        <th class="px-4 py-3">Statut</th>
-                        <th class="px-4 py-3">Dernier événement</th>
-                        <th class="px-4 py-3">Actions</th>
+                        <th>Adresse IP</th>
+                        <th>Score</th>
+                        <th>Statut</th>
+                        <th>Dernier événement</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($ips as $ip)
-                        <tr class="border-t">
-                            <td class="px-4 py-3 font-mono">{{ $ip->ip_address }}</td>
-                            <td class="px-4 py-3">{{ $ip->score }}</td>
-                            <td class="px-4 py-3">
+                        <tr>
+                            <td class="font-mono">{{ $ip->ip_address }}</td>
+                            <td>{{ $ip->score }}</td>
+                            <td>
                                 <x-ip-status :status="$ip->status" />
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 {{ $ip->last_event_at?->format('d/m/Y H:i') ?? '—' }}
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <div class="flex flex-wrap gap-2 items-center">
                                     <a href="{{ route('admin.ips.show', $ip) }}"
-                                       class="text-blue-600 underline">Détails</a>
+                                       class="text-soc-primary hover:underline">Détails</a>
 
                                     @if(!in_array($ip->status, ['blocked', 'whitelisted']))
                                         <form method="POST" action="{{ route('admin.ips.block', $ip) }}">
                                             @csrf
-                                            <button class="px-2 py-1 bg-red-600 text-white rounded text-xs">Bloquer</button>
+                                            <button class="btn-danger btn-sm">Bloquer</button>
                                         </form>
                                     @endif
 
                                     @if($ip->status === 'blocked')
                                         <form method="POST" action="{{ route('admin.ips.unblock', $ip) }}">
                                             @csrf
-                                            <button class="px-2 py-1 bg-green-600 text-white rounded text-xs">Débloquer</button>
+                                            <button class="btn-success btn-sm">Débloquer</button>
                                         </form>
                                     @endif
 
                                     @if($ip->status !== 'whitelisted')
                                         <form method="POST" action="{{ route('admin.ips.whitelist', $ip) }}">
                                             @csrf
-                                            <button class="px-2 py-1 bg-gray-700 text-white rounded text-xs">Liste blanche</button>
+                                            <button class="btn-ghost btn-sm">Liste blanche</button>
                                         </form>
                                     @else
                                         <form method="POST" action="{{ route('admin.ips.unwhitelist', $ip) }}">
                                             @csrf
-                                            <button class="px-2 py-1 border border-gray-400 rounded text-xs">Retirer</button>
+                                            <button class="btn-ghost btn-sm">Retirer</button>
                                         </form>
                                     @endif
                                 </div>
@@ -66,7 +66,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-6 text-center text-gray-500">
+                            <td colspan="5" class="text-center text-soc-muted">
                                 Aucune adresse IP enregistrée.
                             </td>
                         </tr>

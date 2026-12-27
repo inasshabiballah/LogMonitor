@@ -61,7 +61,7 @@
                         <x-side-link :href="route('admin.dashboard')" icon="home" :active="request()->routeIs('admin.dashboard')">Dashboard</x-side-link>
                         <x-side-link :href="route('admin.logs')" icon="document" :active="request()->routeIs('admin.logs')">Login Logs</x-side-link>
                         <x-side-link :href="route('admin.ips')" icon="globe" :active="request()->routeIs('admin.ips*')">IP Management</x-side-link>
-                        <x-side-link :href="route('admin.whitelist')" icon="shield" :active="request()->routeIs('admin.whitelist*')">Whitelist</x-side-link>
+                        
                         <x-side-link :href="route('admin.events')" icon="bolt" :active="request()->routeIs('admin.events')">Score Events</x-side-link>
                         <x-side-link :href="route('admin.rules')" icon="sliders" :active="request()->routeIs('admin.rules')">Settings</x-side-link>
                     @else
